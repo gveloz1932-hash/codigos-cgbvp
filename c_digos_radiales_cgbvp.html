@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#B91C1C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Códigos CGBVP" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Códigos CGBVP - Estudio y Práctica</title>
+  <link id="pwa-icon" rel="icon" type="image/png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            cgbvp: {
+              red: '#B91C1C',
+              dark: '#7F1D1D',
+              gold: '#F59E0B',
+              goldLight: '#FFFBEB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Ocultar barras de desplazamiento en chips horizontales manteniendo funcionalidad táctil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased selection:bg-cgbvp-red selection:text-white">
+
+  <!-- Contenedor principal centrado estilo app móvil -->
+  <div class="min-h-screen max-w-lg mx-auto bg-slate-50 shadow-2xl flex flex-col relative pb-24">
+
+    <!-- Cabecera Institucional -->
+    <header class="bg-gradient-to-r from-cgbvp-dark via-cgbvp-red to-cgbvp-dark text-white sticky top-0 z-30 shadow-md border-b-2 border-cgbvp-gold">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Emblema SVG estilizado CGBVP -->
+          <div class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-inner border-2 border-cgbvp-gold shrink-0">
+            <svg class="w-6 h-6 text-cgbvp-red" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 2.18l6 2.25v4.66c0 4.12-2.67 7.98-6 8.93-3.33-.95-6-4.81-6-8.93V6.43l6-2.25zm-1 3.82v3H8v2h3v3h2v-3h3v-2h-3V8h-2z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight truncate">Códigos CGBVP</h1>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span id="offline-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <p id="status-text" class="text-[10px] font-bold text-cgbvp-gold tracking-wider uppercase truncate">Listo sin conexión</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="install-app-btn"
+            type="button"
+            class="bg-cgbvp-gold hover:bg-amber-400 active:scale-95 text-slate-950 text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm transition-all flex items-center gap-1"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+            </svg>
+            <span>Instalar App</span>
+          </button>
+          <span id="total-badge" class="hidden sm:inline-block bg-black/25 text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20">
+            139
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- SECCIÓN 1: DIRECTORIO DE CÓDIGOS           -->
+    <!-- ========================================== -->
+    <main id="view-codes" class="flex-1 flex flex-col">
+      
+      <!-- Buscador y Filtros Pegajosos -->
+      <div class="bg-white border-b border-slate-200 sticky top-[66px] z-20 shadow-sm">
+        <div class="p-3 pb-2">
+          <div class="relative">
+            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            <input 
+              type="search" 
+              id="search-input" 
+              placeholder="Buscar código (ej. 10.20) o significado..." 
+              class="w-full pl-10 pr-10 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-cgbvp-red focus:bg-white transition-all"
+            />
+            <button 
+              id="clear-search" 
+              aria-label="Limpiar búsqueda"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-full"
+            >
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chips de categorías horizontales -->
+        <div id="category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar px-3 pb-3 pt-1">
+          <!-- Generado dinámicamente por JS -->
+        </div>
+      </div>
+
+      <!-- Listado de Códigos -->
+      <div id="codes-container" class="p-3.5 space-y-5 flex-1">
+        <!-- Tarjetas generadas dinámicamente por JS -->
+      </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- SECCIÓN 2: MODO PRÁCTICA (QUIZ)            -->
+    <!-- ========================================== -->
+    <main id="view-practice" class="hidden flex-1 flex flex-col p-4 space-y-4">
+      
+      <!-- Panel Superior: Filtro de Práctica + Estadísticas -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="practice-category" class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">
+            Categoría:
+          </label>
+          <select 
+            id="practice-category" 
+            class="flex-1 bg-slate-100 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cgbvp-red"
+          >
+            <option value="ALL">Todos los códigos (139)</option>
+          </select>
+        </div>
+
+        <!-- Marcadores de Racha y Puntaje -->
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="bg-amber-50 border border-amber-200/80 rounded-xl px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🔥</span>
+              <span class="text-xs font-bold text-amber-900">Racha</span>
+            </div>
+            <span id="streak-count" class="text-lg font-black text-amber-600">0</span>
+          </div>
+          <div class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🎯</span>
+              <span class="text-xs font-bold text-slate-700">Aciertos</span>
+            </div>
+            <span id="score-count" class="text-base font-black text-slate-900">0 / 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de Pregunta -->
+      <div id="quiz-card" class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden animate-pop">
+        <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+          <span id="quiz-category-tag" class="text-[11px] font-bold uppercase tracking-wider text-cgbvp-gold">
+            10. SERVICIO
+          </span>
+          <span id="quiz-mode-tag" class="text-[11px] font-medium text-slate-300">
+            Identifica el significado
+          </span>
+        </div>
+
+        <div class="p-5 text-center space-y-2 bg-gradient-to-b from-white to-slate-50">
+          <p id="quiz-prompt-label" class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            ¿Qué significa este código?
+          </p>
+          <div id="quiz-question-text" class="text-3xl sm:text-4xl font-black text-cgbvp-red tracking-tight py-2">
+            10.20
+          </div>
+        </div>
+
+        <!-- 3 Opciones Táctiles -->
+        <div id="quiz-options" class="p-4 pt-2 space-y-3">
+          <!-- Botones generados dinámicamente -->
+        </div>
+
+        <!-- Banner de Retroalimentación + Botón Siguiente -->
+        <div id="quiz-feedback" class="hidden px-4 pb-4 space-y-3 animate-pop">
+          <div id="feedback-box" class="p-3.5 rounded-xl border text-sm font-semibold flex items-start gap-2.5">
+            <span id="feedback-icon" class="text-lg leading-none mt-0.5">✅</span>
+            <div id="feedback-text" class="flex-1 leading-snug"></div>
+          </div>
+
+          <button 
+            id="next-question-btn" 
+            class="w-full py-3.5 px-5 bg-cgbvp-red hover:bg-cgbvp-dark active:scale-[0.99] text-white font-bold text-base rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+          >
+            <span>Siguiente pregunta</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA          -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-40">
+      <div class="grid grid-cols-2 h-16">
+        <!-- Pestaña 1: Códigos -->
+        <button 
+          id="tab-codes" 
+          type="button"
+          class="flex flex-col items-center justify-center gap-1 text-cgbvp-red border-t-2 border-cgbvp-red bg-red-50/40 font-bold transition-colors"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span class="text-xs tracking-wide">Códigos</span>
+        </button>
+
+        <!-- Pestaña 2: Práctica -->
+        <button 
+          id="tab-practice" 
+          type="button"
+          class="flex flex-col items-center justify-center gap-1 text-slate-500 border-t-2 border-transparent hover:text-slate-800 font-semibold transition-colors"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-xs tracking-wide">Práctica</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- MODAL DE INSTRUCCIONES DE INSTALACIÓN PWA  -->
+    <!-- ========================================== -->
+    <div id="install-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-pop">
+        <div class="bg-gradient-to-r from-cgbvp-dark to-cgbvp-red text-white px-4 py-3.5 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <img id="modal-app-icon" alt="Ícono Códigos CGBVP" class="w-8 h-8 rounded-lg border border-cgbvp-gold bg-slate-900" />
+            <div>
+              <h3 class="font-extrabold text-sm">Instalar Códigos CGBVP</h3>
+              <p class="text-[11px] text-cgbvp-gold font-semibold">Pantalla completa y modo sin conexión</p>
+            </div>
+          </div>
+          <button id="close-install-modal" type="button" class="p-1.5 rounded-full hover:bg-white/15 transition-colors" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-4 space-y-3.5 text-sm text-slate-700">
+          <div id="native-prompt-box" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+            <p class="text-xs font-bold text-amber-900">Tu navegador permite instalación directa con un toque:</p>
+            <button id="trigger-native-install" type="button" class="w-full py-2.5 px-4 bg-cgbvp-red hover:bg-cgbvp-dark text-white font-extrabold rounded-xl shadow-sm transition-all">
+              Instalar ahora en mi celular
+            </button>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <p class="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span> En Android (Google Chrome):
+            </p>
+            <ol class="list-decimal list-inside text-xs space-y-1 text-slate-600 leading-relaxed">
+              <li>Toca el menú de los <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
+              <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+              <li>Confirma tocando <strong>Instalar</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
+            <p class="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-600"></span> En iPhone / iPad (Safari):
+            </p>
+            <ol class="list-decimal list-inside text-xs space-y-1 text-slate-600 leading-relaxed">
+              <li>Toca el botón <strong>Compartir</strong> (cuadro con flecha hacia arriba) abajo.</li>
+              <li>Desliza hacia abajo y elige <strong>"Agregar a inicio"</strong>.</li>
+              <li>Toca <strong>Agregar</strong> arriba a la derecha.</li>
+            </ol>
+          </div>
+
+          <button id="ok-install-modal" type="button" class="w-full py-2.5 bg-slate-900 text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-slate-800 transition-colors">
+            Entendido
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MÓDULO PWA AUTOCONTENIDO (ÍCONOS PNG CANVAS + MANIFEST + SERVICE WORKER)
+     * =========================================================================
+     */
+    function createFirefighterIconDataURL(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo oscuro institucional con bordes redondeados
+      const radius = size * 0.22;
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Anillo exterior dorado
+      const cx = size / 2;
+      const cy = size / 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fill();
+
+      // Círculo rojo CGBVP
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.37, 0, Math.PI * 2);
+      ctx.fillStyle = '#B91C1C';
+      ctx.fill();
+
+      // Escudo central blanco/dorado
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - size * 0.24);
+      ctx.lineTo(cx + size * 0.2, cy - size * 0.14);
+      ctx.lineTo(cx + size * 0.17, cy + size * 0.08);
+      ctx.quadraticCurveTo(cx, cy + size * 0.24, cx, cy + size * 0.25);
+      ctx.quadraticCurveTo(cx, cy + size * 0.24, cx - size * 0.17, cy + size * 0.08);
+      ctx.lineTo(cx - size * 0.2, cy - size * 0.14);
+      ctx.closePath();
+      ctx.fillStyle = '#FFFBEB';
+      ctx.fill();
+      ctx.lineWidth = size * 0.025;
+      ctx.strokeStyle = '#F59E0B';
+      ctx.stroke();
+
+      // Cruz de Malta / Emergencias en rojo intenso
+      ctx.fillStyle = '#B91C1C';
+      const barW = size * 0.065;
+      const barL = size * 0.21;
+      ctx.fillRect(cx - barW / 2, cy - barL / 2, barW, barL);
+      ctx.fillRect(cx - barL / 2, cy - barW / 2, barL, barW);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupSelfContainedPWA() {
+      try {
+        const icon192 = createFirefighterIconDataURL(192);
+        const icon512 = createFirefighterIconDataURL(512);
+
+        const iconLink = document.getElementById('pwa-icon');
+        const appleIconLink = document.getElementById('pwa-apple-icon');
+        const modalIcon = document.getElementById('modal-app-icon');
+
+        if (iconLink) iconLink.href = icon192;
+        if (appleIconLink) appleIconLink.href = icon192;
+        if (modalIcon) modalIcon.src = icon192;
+
+        // Generar Web App Manifest dinámico mediante Blob
+        const manifestData = {
+          name: 'Códigos CGBVP',
+          short_name: 'Códigos CGBVP',
+          description: 'Directorio oficial y práctica interactiva de códigos radiales del Cuerpo General de Bomberos Voluntarios del Perú.',
+          start_url: window.location.href.split('#')[0],
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          theme_color: '#B91C1C',
+          background_color: '#0F172A',
+          icons: [
+            {
+              src: icon192,
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable'
+            },
+            {
+              src: icon512,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestURL = URL.createObjectURL(manifestBlob);
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = manifestURL;
+
+        // Registrar Service Worker inline para funcionamiento offline
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'cgbvp-codigos-v1';
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+              event.waitUntil(
+                caches.open(CACHE_NAME).then((cache) => {
+                  return cache.addAll(['./']).catch(() => {});
+                })
+              );
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (event) => {
+              if (event.request.method !== 'GET') return;
+              event.respondWith(
+                caches.match(event.request).then((cached) => {
+                  const networkFetch = fetch(event.request).then((response) => {
+                    if (response && response.status === 200) {
+                      const copy = response.clone();
+                      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                    }
+                    return response;
+                  }).catch(() => cached);
+                  return cached || networkFetch;
+                })
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swURL = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swURL).catch(() => {
+            // Ignorar silenciosamente en entornos sandboxed donde Blob SW no está permitido
+          });
+        }
+      } catch (err) {
+        // Fallback seguro si el entorno restringe Canvas o Blobs
+      }
+    }
+
+    /**
+     * BASE DE DATOS COMPLETA DE CÓDIGOS RADIALES DEL CGBVP
+     */
+    const CGBVP_DATA = [
+      {
+        id: '10-servicio',
+        name: '10. Servicio',
+        shortName: '10. Servicio',
+        codes: [
+          { code: '10.01', meaning: 'Adelante.' },
+          { code: '10.02', meaning: 'Operador de radio identifíquese.' },
+          { code: '10.03', meaning: 'Cambie frecuencia radial.' },
+          { code: '10.04', meaning: 'Llame por teléfono.' },
+          { code: '10.05', meaning: 'Comprendido.' },
+          { code: '10.06', meaning: 'Afirmativo.' },
+          { code: '10.07', meaning: 'Se dirige / Diríjase.' },
+          { code: '10.08', meaning: 'Repita mensaje.' },
+          { code: '10.09', meaning: 'Negativo.' },
+          { code: '10.10', meaning: 'Comunicación con...' },
+          { code: '10.11', meaning: 'Al mando de la unidad.' },
+          { code: '10.12', meaning: 'Siga en escucha.' },
+          { code: '10.13', meaning: 'Derrotero.' },
+          { code: '10.14', meaning: 'Se consulta.' },
+          { code: '10.15', meaning: 'Efectivos.' },
+          { code: '10.16', meaning: 'Indique magnitud.' },
+          { code: '10.17', meaning: 'Informe novedades.' },
+          { code: '10.18', meaning: 'Dirección.' },
+          { code: '10.19', meaning: 'Ubicación.' },
+          { code: '10.20', meaning: 'En el lugar.' },
+          { code: '10.21', meaning: 'Línea privada.' },
+          { code: '10.22', meaning: 'En sintonía.' },
+          { code: '10.23', meaning: 'Se retira del lugar.' },
+          { code: '10.24', meaning: 'Urgente.' },
+          { code: '10.25', meaning: 'Emergencia confirmada.' },
+          { code: '10.26', meaning: 'En servicio.' },
+          { code: '10.27', meaning: 'Disponible.' },
+          { code: '10.28', meaning: 'Emergencia cancelada.' },
+          { code: '10.29', meaning: 'Continúe en alerta.' },
+          { code: '10.30', meaning: 'Ingresa a su base.' },
+          { code: '10.31', meaning: 'Traslado / transporte.' },
+          { code: '10.32', meaning: 'Emergencia en progreso.' },
+          { code: '10.33', meaning: 'Emergencia controlada.' },
+          { code: '10.34', meaning: 'Tome precauciones.' },
+          { code: '10.35', meaning: 'Requiere policía.' },
+          { code: '10.36', meaning: 'Fuera de sintonía.' },
+          { code: '10.37', meaning: 'Requiere empresa eléctrica.' },
+          { code: '10.38', meaning: 'Abastecimiento de...' },
+          { code: '10.39', meaning: 'Fuera de servicio.' },
+          { code: '10.40', meaning: 'Espere órdenes.' },
+          { code: '10.41', meaning: 'Herido.' },
+          { code: '10.42', meaning: 'Muerto.' },
+          { code: '10.43', meaning: 'Herido FFAA / FFPP.' },
+          { code: '10.44', meaning: 'Paramédico.' },
+          { code: '10.45', meaning: 'Médico.' },
+          { code: '10.46', meaning: 'Enfermo.' },
+          { code: '10.47', meaning: 'No interrumpir.' },
+          { code: '10.48', meaning: 'Bombero piloto.' },
+          { code: '10.49', meaning: 'Piloto rentado.' },
+          { code: '10.50', meaning: 'En estado de alerta.' },
+          { code: '10.51', meaning: 'Parturienta.' },
+          { code: '10.52', meaning: 'Toque sirena.' },
+          { code: '10.53', meaning: 'Regrese a su base.' },
+          { code: '10.54', meaning: 'Prosiga la marcha.' },
+          { code: '10.55', meaning: 'Requiere empresa de saneamiento.' },
+          { code: '10.56', meaning: 'Deje sin efecto.' },
+          { code: '10.57', meaning: 'Utilice claves.' },
+          { code: '10.58', meaning: 'Fin de estado de alerta.' },
+          { code: '10.59', meaning: 'Guardia nocturna.' },
+          { code: '10.60', meaning: 'Tipo de emergencia.' }
+        ]
+      },
+      {
+        id: '20-emergencias',
+        name: '20. Emergencias',
+        shortName: '20. Emergencias',
+        codes: [
+          { code: '20.01', meaning: 'Efectivo CGBVP accidentado.' },
+          { code: '20.02', meaning: 'Vehículo CGBVP accidentado.' },
+          { code: '20.03', meaning: 'Atentado / artefacto explosivo.' },
+          { code: '20.04', meaning: 'Atropellado.' },
+          { code: '20.05', meaning: 'Ascensor atrapado.' },
+          { code: '20.06', meaning: 'Inundación.' },
+          { code: '20.07', meaning: 'Falsa alarma.' },
+          { code: '20.08', meaning: 'Incendio vehicular.' },
+          { code: '20.09', meaning: 'Derrumbe.' },
+          { code: '20.10', meaning: 'Derrame de producto.' },
+          { code: '20.11', meaning: 'Materiales peligrosos - indique.' },
+          { code: '20.12', meaning: 'Fuga de gas.' },
+          { code: '20.13', meaning: 'Grifo / cisterna.' },
+          { code: '20.14', meaning: 'Incendio / no apoyo.' },
+          { code: '20.15', meaning: 'Incendio / 1 unidad de apoyo.' },
+          { code: '20.16', meaning: 'Incendio / 2 unidades de apoyo.' },
+          { code: '20.17', meaning: 'Incendio / +2 unidades de apoyo.' },
+          { code: '20.18', meaning: 'Incendio / +3 unidades de apoyo.' },
+          { code: '20.19', meaning: 'Catástrofe - orden 7.11 - 7.12.' },
+          { code: '20.20', meaning: 'Incendio forestal.' },
+          { code: '20.21', meaning: 'Incendio terreno baldío.' },
+          { code: '20.22', meaning: 'Corto circuito.' },
+          { code: '20.23', meaning: 'Accidente vehicular.' },
+          { code: '20.24', meaning: 'Rescate / Atrapados.' },
+          { code: '20.25', meaning: 'Huayco / Erupción volcánica.' },
+          { code: '20.26', meaning: 'Evacuación / Fumigación.' },
+          { code: '20.27', meaning: 'Poste eléctrico / aviso luminoso.' }
+        ]
+      },
+      {
+        id: '30-especiales',
+        name: '30. Servicios Especiales',
+        shortName: '30. Serv. Especiales',
+        codes: [
+          { code: '30.30', meaning: 'Otro servicio / Servicio especial.' },
+          { code: '30.31', meaning: 'Prácticas / charlas / simulacros / ceremonias.' },
+          { code: '30.32', meaning: 'Eventos / conciertos / festivales.' },
+          { code: '30.33', meaning: 'Abrir puertas.' },
+          { code: '30.34', meaning: 'Colocar letreros / pancartas.' },
+          { code: '30.35', meaning: 'Velorio / Entierro.' },
+          { code: '30.36', meaning: 'Apoyos sociales (servicios de agua / vacunación).' }
+        ]
+      },
+      {
+        id: '3-jerarquias',
+        name: '3. Jerarquías',
+        shortName: '3. Jerarquías',
+        codes: [
+          { code: '3.01', meaning: 'Brigadier General.' },
+          { code: '3.02', meaning: 'Brigadier Mayor.' },
+          { code: '3.03', meaning: 'Brigadier.' },
+          { code: '3.04', meaning: 'Teniente Brigadier.' },
+          { code: '3.05', meaning: 'Capitán.' },
+          { code: '3.06', meaning: 'Teniente.' },
+          { code: '3.07', meaning: 'Subteniente.' },
+          { code: '3.08', meaning: 'Seccionario.' },
+          { code: '3.09', meaning: 'Alumno.' }
+        ]
+      },
+      {
+        id: '7-comando',
+        name: '7. Comando Regional',
+        shortName: '7. Comando Regional',
+        codes: [
+          { code: '7.11', meaning: 'Comandante Regional.' },
+          { code: '7.12', meaning: 'Vice Comandante Regional.' },
+          { code: '7.13', meaning: 'Inspector Regional.' },
+          { code: '7.14', meaning: 'Presidente del Consejo de Disciplina.' },
+          { code: '7.16', meaning: 'Jefe de Brigada.' },
+          { code: '7.17', meaning: 'Jefe de Personal.' },
+          { code: '7.19', meaning: 'Jefe de Logística y Mantenimiento.' },
+          { code: '7.21', meaning: 'Jefe de Técnica.' },
+          { code: '7.22', meaning: 'Jefe de Sanidad Regional.' },
+          { code: '7.25', meaning: 'Jefe de RRPP.' }
+        ]
+      },
+      {
+        id: '30-compania',
+        name: '30. Compañía',
+        shortName: '30. Compañía',
+        codes: [
+          { code: '30.11', meaning: 'Primer Jefe de Compañía.' },
+          { code: '30.12', meaning: 'Segundo Jefe de Compañía.' },
+          { code: '30.13', meaning: 'Jefe de Operaciones Emergencias.' },
+          { code: '30.14', meaning: 'Jefe Operación 1.' },
+          { code: '30.15', meaning: 'Jefe de Operaciones 2.' },
+          { code: '30.16', meaning: 'Jefe de Operaciones 3.' },
+          { code: '30.17', meaning: 'Jefe de Administración.' },
+          { code: '30.18', meaning: 'Jefe de Servicio.' },
+          { code: '30.19', meaning: 'Jefe de Disciplina.' },
+          { code: '30.22', meaning: 'Médico de Turno.' }
+        ]
+      },
+      {
+        id: 'x-locales',
+        name: 'X. Locales',
+        shortName: 'X. Locales',
+        codes: [
+          { code: 'X6', meaning: 'Comando Regional.' },
+          { code: 'X7', meaning: 'Cuartel de Compañía.' },
+          { code: 'X14', meaning: 'Domicilio.' },
+          { code: 'X15', meaning: 'Centro de trabajo.' }
+        ]
+      },
+      {
+        id: '1-rentado',
+        name: '1. Personal Rentado',
+        shortName: '1. Pers. Rentado',
+        codes: [
+          { code: '1.01', meaning: 'Contador.' },
+          { code: '1.02', meaning: 'Secretaria.' },
+          { code: '1.03', meaning: 'Auxiliar de Secretaría.' },
+          { code: '1.04', meaning: 'Chofer cuartelero.' },
+          { code: '1.05', meaning: 'Cuartelero.' },
+          { code: '1.06', meaning: 'Operador de radio.' },
+          { code: '1.07', meaning: 'Obrero.' },
+          { code: '1.08', meaning: 'Conserje.' },
+          { code: '1.09', meaning: 'Practicante.' }
+        ]
+      }
+    ];
+
+    // Lista plana de todos los códigos con su categoría asignada
+    const ALL_CODES = CGBVP_DATA.flatMap(cat => 
+      cat.codes.map(item => ({
+        ...item,
+        categoryId: cat.id,
+        categoryName: cat.name
+      }))
+    );
+
+    // Estado de la Aplicación
+    const state = {
+      activeTab: 'codes',
+      selectedCategory: 'ALL',
+      searchQuery: '',
+      deferredPrompt: null,
+      // Estado del Quiz
+      practiceCategory: 'ALL',
+      streak: 0,
+      correctCount: 0,
+      totalAttempts: 0,
+      currentQuestion: null,
+      answered: false,
+      lastCodeAsked: null
+    };
+
+    // Referencias DOM
+    const dom = {
+      totalBadge: document.getElementById('total-badge'),
+      offlineDot: document.getElementById('offline-dot'),
+      statusText: document.getElementById('status-text'),
+      installAppBtn: document.getElementById('install-app-btn'),
+      installModal: document.getElementById('install-modal'),
+      closeInstallModal: document.getElementById('close-install-modal'),
+      okInstallModal: document.getElementById('ok-install-modal'),
+      nativePromptBox: document.getElementById('native-prompt-box'),
+      triggerNativeInstall: document.getElementById('trigger-native-install'),
+      viewCodes: document.getElementById('view-codes'),
+      viewPractice: document.getElementById('view-practice'),
+      tabCodes: document.getElementById('tab-codes'),
+      tabPractice: document.getElementById('tab-practice'),
+      searchInput: document.getElementById('search-input'),
+      clearSearch: document.getElementById('clear-search'),
+      categoryChips: document.getElementById('category-chips'),
+      codesContainer: document.getElementById('codes-container'),
+      // Práctica
+      practiceCategory: document.getElementById('practice-category'),
+      streakCount: document.getElementById('streak-count'),
+      scoreCount: document.getElementById('score-count'),
+      quizCard: document.getElementById('quiz-card'),
+      quizCategoryTag: document.getElementById('quiz-category-tag'),
+      quizModeTag: document.getElementById('quiz-mode-tag'),
+      quizPromptLabel: document.getElementById('quiz-prompt-label'),
+      quizQuestionText: document.getElementById('quiz-question-text'),
+      quizOptions: document.getElementById('quiz-options'),
+      quizFeedback: document.getElementById('quiz-feedback'),
+      feedbackBox: document.getElementById('feedback-box'),
+      feedbackIcon: document.getElementById('feedback-icon'),
+      feedbackText: document.getElementById('feedback-text'),
+      nextQuestionBtn: document.getElementById('next-question-btn')
+    };
+
+    /**
+     * Normaliza texto eliminando tildes y pasando a minúsculas para búsquedas precisas
+     */
+    function normalizeText(text) {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    /**
+     * Inicializa los chips de filtro y las opciones del selector de práctica
+     */
+    function initCategoriesUI() {
+      dom.totalBadge.textContent = `${ALL_CODES.length} cód.`;
+
+      // Chips horizontales
+      const chipsData = [
+        { id: 'ALL', label: 'Todos' },
+        ...CGBVP_DATA.map(c => ({ id: c.id, label: c.name }))
+      ];
+
+      dom.categoryChips.innerHTML = chipsData.map(chip => {
+        const isActive = state.selectedCategory === chip.id;
+        return `
+          <button 
+            type="button"
+            data-cat="${chip.id}"
+            class="cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
+              isActive 
+                ? 'bg-cgbvp-red text-white border-cgbvp-red shadow-sm' 
+                : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+            }"
+          >
+            ${chip.label}
+          </button>
+        `;
+      }).join('');
+
+      // Eventos de chips
+      dom.categoryChips.querySelectorAll('.cat-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedCategory = btn.dataset.cat;
+          updateChipsVisual();
+          renderCodesList();
+        });
+      });
+
+      // Selector en Modo Práctica
+      CGBVP_DATA.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${cat.name} (${cat.codes.length})`;
+        dom.practiceCategory.appendChild(opt);
+      });
+    }
+
+    function updateChipsVisual() {
+      dom.categoryChips.querySelectorAll('.cat-chip').forEach(btn => {
+        const isActive = state.selectedCategory === btn.dataset.cat;
+        if (isActive) {
+          btn.className = 'cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border bg-cgbvp-red text-white border-cgbvp-red shadow-sm';
+        } else {
+          btn.className = 'cat-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all border bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+        }
+      });
+    }
+
+    /**
+     * Renderiza el directorio de códigos según filtro y búsqueda
+     */
+    function renderCodesList() {
+// ... existing code ... -->
+    dom.nextQuestionBtn.addEventListener('click', () => {
+      generateQuestion();
+    });
+
+    // ==========================================
+    // GESTIÓN DE INSTALACIÓN PWA Y CONECTIVIDAD
+    // ==========================================
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      state.deferredPrompt = e;
+      dom.nativePromptBox.classList.remove('hidden');
+      dom.installAppBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      state.deferredPrompt = null;
+      dom.nativePromptBox.classList.add('hidden');
+      dom.installAppBtn.classList.add('hidden');
+      dom.statusText.textContent = 'App Instalada';
+    });
+
+    dom.installAppBtn.addEventListener('click', async () => {
+      if (state.deferredPrompt) {
+        state.deferredPrompt.prompt();
+        const choice = await state.deferredPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          state.deferredPrompt = null;
+          dom.nativePromptBox.classList.add('hidden');
+          return;
+        }
+      }
+      dom.installModal.classList.remove('hidden');
+    });
+
+    dom.triggerNativeInstall.addEventListener('click', async () => {
+      if (!state.deferredPrompt) return;
+      state.deferredPrompt.prompt();
+      const choice = await state.deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        state.deferredPrompt = null;
+        dom.installModal.classList.add('hidden');
+      }
+    });
+
+    dom.closeInstallModal.addEventListener('click', () => dom.installModal.classList.add('hidden'));
+    dom.okInstallModal.addEventListener('click', () => dom.installModal.classList.add('hidden'));
+    dom.installModal.addEventListener('click', (e) => {
+      if (e.target === dom.installModal) dom.installModal.classList.add('hidden');
+    });
+
+    function updateConnectionBadge() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        dom.installAppBtn.classList.add('hidden');
+      }
+      if (navigator.onLine) {
+        dom.offlineDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        dom.statusText.textContent = isStandalone ? 'App • En línea' : 'Listo sin conexión';
+      } else {
+        dom.offlineDot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        dom.statusText.textContent = 'Modo sin internet';
+      }
+    }
+
+    window.addEventListener('online', updateConnectionBadge);
+    window.addEventListener('offline', updateConnectionBadge);
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      setupSelfContainedPWA();
+      updateConnectionBadge();
+      initCategoriesUI();
+      renderCodesList();
+    });
+  </script>
+</body>
+</html>
